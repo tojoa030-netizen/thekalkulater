@@ -108,7 +108,7 @@
       $("room-code").value = roomCode;
       roomInfo("Del denne romkoden med vennen din: " + roomCode);
       status("Rommet er klart. Venter på at den andre personen blir med …");
-    } catch (err) { status(err.message || "Noe gikk galt. Sjekk kameratilgang og Firebase-oppsett."); await cleanup(false); }
+    } catch (err) { console.error("Opprett rom-feil:", err); status((err.code ? err.code + ": " : "") + (err.message || "Noe gikk galt. Sjekk kameratilgang og Firebase-oppsett.")); await cleanup(false); }
   }
 
   async function joinRoom() {
@@ -138,7 +138,7 @@
       setButtons(true);
       roomInfo("Du er med i rom " + roomCode + ".");
       status("Svar sendt. Kobler til den andre personen …");
-    } catch (err) { status(err.message || "Kunne ikke bli med i rommet."); await cleanup(false); }
+    } catch (err) { console.error("Bli med-feil:", err); status((err.code ? err.code + ": " : "") + (err.message || "Kunne ikke bli med i rommet.")); await cleanup(false); }
   }
 
   async function cleanup(removeRoom = true) {
