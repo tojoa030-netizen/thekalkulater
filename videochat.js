@@ -87,9 +87,12 @@
       isHost = true;
       roomCode = Math.random().toString(36).slice(2, 8).toUpperCase();
       roomRef = db.ref("videoRooms/" + roomCode);
-      const exists = await roomRef.once("value");
-      if (exists.exists()) return createRoom();
-      await roomRef.set({ host: user.uid, createdAt: firebase.database.ServerValue.TIMESTAMP, state: "waiting" });
+      const hostClaim = await roomRef.child("host").transaction(current => current || user.uid);
+      if (!hostClaim.committed || hostClaim.snapshot.val() !== user.uid) {
+        roomRef = null;
+        return createRoom();
+      }
+      await roomRef.update({ createdAt: firebase.database.ServerValue.TIMESTAMP, state: "waiting" });
       addLocalCandidates("hostCandidates");
       const offer = await pc.createOffer();
       await pc.setLocalDescription(offer);
@@ -118,13 +121,12 @@
       await getMedia();
       roomCode = code;
       roomRef = db.ref("videoRooms/" + roomCode);
+      const claim = await roomRef.child("guest").transaction(current => current || user.uid);
+      if (!claim.committed || claim.snapshot.val() !== user.uid) throw new Error("Dette rommet er allerede fullt.");
       const snap = await roomRef.once("value");
       const data = snap.val();
-      if (!data || !data.offer) throw new Error("Fant ikke rommet. Kontroller romkoden.");
+      if (!data || !data.offer) throw new Error("Fant ikke rommet, eller verten er ikke klar ennå. Kontroller romkoden.");
       if (data.host === user.uid) throw new Error("Du kan ikke bli med i ditt eget rom fra samme konto.");
-      if (data.guest && data.guest !== user.uid) throw new Error("Dette rommet er allerede fullt.");
-      const claim = await roomRef.child("guest").transaction(current => current || user.uid);
-      if (!claim.committed || claim.snapshot.val() !== user.uid) throw new Error("Noen andre har allerede blitt med i rommet.");
       createPeer();
       isHost = false;
       addLocalCandidates("guestCandidates");
