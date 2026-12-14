@@ -89,8 +89,7 @@
       roomRef = db.ref("videoRooms/" + roomCode);
       const hostClaim = await roomRef.child("host").transaction(current => current || user.uid);
       if (!hostClaim.committed || hostClaim.snapshot.val() !== user.uid) {
-        roomRef = null;
-        return createRoom();
+        throw new Error("Romkodekollisjon. Trykk Opprett videosamtale én gang til.");
       }
       await roomRef.update({ createdAt: firebase.database.ServerValue.TIMESTAMP, state: "waiting" });
       addLocalCandidates("hostCandidates");
