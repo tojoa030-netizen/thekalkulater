@@ -6,6 +6,7 @@
   const config = window.FIREBASE_CONFIG;
   let db, auth, pc, localStream, roomRef, roomCode, isHost = false;
   let candidateListener = null, answerListener = null, remoteCandidateListener = null;
+  let pendingCandidates = [];
   let micOn = true, cameraOn = true;
 
   const rtcConfig = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:stun1.l.google.com:19302" }] };
@@ -53,10 +54,22 @@
     const handler = ref.on("child_added", async snap => {
       if (!snap.exists() || seen.has(snap.key)) return;
       seen.add(snap.key);
-      try { await pc.addIceCandidate(new RTCIceCandidate(snap.val())); }
-      catch (err) { console.warn("ICE candidate kunne ikke legges til", err); }
+      try {
+        const candidate = new RTCIceCandidate(snap.val());
+        if (pc.remoteDescription) await pc.addIceCandidate(candidate);
+        else pendingCandidates.push(candidate);
+      } catch (err) { console.warn("ICE candidate kunne ikke legges til", err); }
     });
     return () => ref.off("child_added", handler);
+  }
+
+  async function flushPendingCandidates() {
+    if (!pc || !pc.remoteDescription) return;
+    const queued = pendingCandidates.splice(0);
+    for (const candidate of queued) {
+      try { await pc.addIceCandidate(candidate); }
+      catch (err) { console.warn("ICE candidate kunne ikke legges til", err); }
+    }
   }
 
   function addLocalCandidates(path) {
@@ -85,6 +98,7 @@
       answerListener = roomRef.child("answer").on("value", async snap => {
         if (snap.exists() && pc && !pc.currentRemoteDescription) {
           await pc.setRemoteDescription(new RTCSessionDescription(snap.val()));
+          await flushPendingCandidates();
           status("Svar mottatt. Kobler til …");
         }
       });
@@ -116,6 +130,7 @@
       addLocalCandidates("guestCandidates");
       candidateListener = listenForCandidates("hostCandidates");
       await pc.setRemoteDescription(new RTCSessionDescription(data.offer));
+      await flushPendingCandidates();
       const answer = await pc.createAnswer();
       await pc.setLocalDescription(answer);
       await roomRef.child("answer").set({ type: answer.type, sdp: answer.sdp });
@@ -141,7 +156,7 @@
     } else if (removeRoom && !isHost && roomRef && auth?.currentUser) {
       try { await roomRef.child("guest").remove(); } catch (err) { console.warn("Deltakerstatus kunne ikke nullstilles", err); }
     }
-    roomRef = null; roomCode = null; isHost = false;
+    roomRef = null; roomCode = null; isHost = false; pendingCandidates = [];
     setButtons(false);
     $("mic-toggle").textContent = "Slå av mikrofon";
     $("camera-toggle").textContent = "Slå av kamera";
