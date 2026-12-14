@@ -14,35 +14,35 @@ Reglene gir tilgang til et rom bare til verten og den ene gjesten som har tatt r
   "rules": {
     "videoRooms": {
       "$room": {
-        ".read": "auth != null && (data.child('host').val() === auth.uid || data.child('guest').val() === auth.uid)",
-        ".write": "!newData.exists() && auth != null && data.child('host').val() === auth.uid",
+        ".read": "auth != null && (data.child('host').val() == auth.uid || data.child('guest').val() == auth.uid)",
+        ".write": "!newData.exists() && auth != null && data.child('host').val() == auth.uid",
         "host": {
           ".read": "auth != null",
-          ".write": "auth != null && !data.exists() && newData.val() === auth.uid"
+          ".write": "auth != null && !data.exists() && newData.val() == auth.uid"
         },
         "guest": {
           ".read": "auth != null",
-          ".write": "auth != null && !data.exists() && newData.val() === auth.uid && root.child('videoRooms').child($room).child('host').exists() && root.child('videoRooms').child($room).child('host').val() !== auth.uid"
+          ".write": "auth != null && !data.exists() && newData.val() == auth.uid && root.child('videoRooms').child($room).child('host').exists() && root.child('videoRooms').child($room).child('host').val() != auth.uid"
         },
         "createdAt": {
-          ".write": "auth != null && data.parent().child('host').val() === auth.uid"
+          ".write": "auth != null && data.parent().child('host').val() == auth.uid"
         },
         "state": {
-          ".write": "auth != null && data.parent().child('host').val() === auth.uid"
+          ".write": "auth != null && data.parent().child('host').val() == auth.uid"
         },
         "offer": {
-          ".write": "auth != null && data.parent().child('host').val() === auth.uid"
+          ".write": "auth != null && data.parent().child('host').val() == auth.uid"
         },
         "answer": {
-          ".write": "auth != null && data.parent().child('guest').val() === auth.uid"
+          ".write": "auth != null && data.parent().child('guest').val() == auth.uid"
         },
         "hostCandidates": {
-          ".read": "auth != null && (data.parent().child('host').val() === auth.uid || data.parent().child('guest').val() === auth.uid)",
-          ".write": "auth != null && (data.parent().child('host').val() === auth.uid || data.parent().child('guest').val() === auth.uid)"
+          ".read": "auth != null && (data.parent().child('host').val() == auth.uid || data.parent().child('guest').val() == auth.uid)",
+          ".write": "auth != null && (data.parent().child('host').val() == auth.uid || data.parent().child('guest').val() == auth.uid)"
         },
         "guestCandidates": {
-          ".read": "auth != null && (data.parent().child('host').val() === auth.uid || data.parent().child('guest').val() === auth.uid)",
-          ".write": "auth != null && (data.parent().child('host').val() === auth.uid || data.parent().child('guest').val() === auth.uid)"
+          ".read": "auth != null && (data.parent().child('host').val() == auth.uid || data.parent().child('guest').val() == auth.uid)",
+          ".write": "auth != null && (data.parent().child('host').val() == auth.uid || data.parent().child('guest').val() == auth.uid)"
         }
       }
     }
