@@ -1,1 +1,42 @@
-<!doctype html><html lang="no"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Videosamtaler · thekalkulater</title><link rel="stylesheet" href="style.css"></head><body><header class="top"><a class="brand" href="/">the<span>kalkulater</span></a><nav><a href="/">Tilbake til forsiden</a></nav></header><main class="wrap"><section class="hero"><div class="eyebrow">TRYGG DIGITAL SAMTALE</div><h1>Videosamtaler<br><span>på en trygg måte.</span></h1><p>Videochat med tilfeldige fremmede er ikke aktivert på denne skoleplattformen.</p></section><section class="panel" style="max-width:720px;margin:auto"><h2>Hvorfor er den ikke åpen?</h2><p style="color:var(--muted);line-height:1.7">Å koble elever tilfeldig med ukjente personer kan føre til utrygge situasjoner. Derfor er åpen tilfeldig matching slått av. En eventuell videosamtalefunksjon bør bruke inviterte deltakere, tydelig tilgangskontroll og mulighet for å avslutte og rapportere.</p><a class="hero-link" href="/">← Gå tilbake til skoleverktøyene</a></section></main></body></html>
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f4f7fb"><title>Videosamtale · thekalkulater</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.call-wrap{max-width:900px;margin:38px auto;padding:0 18px 48px}.call-panel{background:white;border:1px solid #e5eaf1;border-radius:22px;padding:24px;box-shadow:0 12px 35px #1d355710}.call-panel h1{margin:8px 0 10px;font-size:clamp(30px,5vw,46px)}.call-panel p{color:#64748b;line-height:1.65}.call-actions{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.call-actions input{flex:1;min-width:190px;padding:13px 14px;border:1px solid #d8e0eb;border-radius:12px;font:inherit}.call-btn{border:0;border-radius:12px;padding:13px 18px;font:inherit;font-weight:700;cursor:pointer;background:#2563eb;color:white}.call-btn.alt{background:#eaf0f8;color:#203047}.call-btn:disabled{opacity:.5;cursor:not-allowed}.videos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:20px}.video-box{position:relative;background:#101827;border-radius:16px;overflow:hidden;min-height:220px;aspect-ratio:16/10}.video-box video{width:100%;height:100%;object-fit:cover}.video-label{position:absolute;left:12px;bottom:10px;color:white;background:#0008;padding:5px 9px;border-radius:8px;font-size:13px}.call-status{padding:12px 14px;background:#f1f5f9;border-radius:12px;color:#334155;margin-top:14px}.call-note{font-size:13px!important}.room-code{font-weight:800;letter-spacing:2px;color:#1d4ed8}.hidden{display:none!important}@media(max-width:600px){.videos{grid-template-columns:1fr}.video-box{min-height:190px}.call-panel{padding:18px}}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="/">the<span>kalkulater</span></a><nav><a href="/">Tilbake til forsiden</a></nav></header>
+<main class="call-wrap">
+<section class="call-panel">
+<div class="eyebrow">PRIVAT VIDEOSAMTALE</div>
+<h1>Snakk sammen med video.</h1>
+<p>Opprett et rom og del romkoden med personen du vil snakke med. Bruk bare romkoder med personer du kjenner.</p>
+<div class="call-actions">
+<button id="create-room" class="call-btn">Opprett videosamtale</button>
+<input id="room-code" maxlength="8" placeholder="Skriv inn romkode" autocomplete="off" aria-label="Romkode">
+<button id="join-room" class="call-btn alt">Bli med</button>
+</div>
+<div id="room-info" class="call-status hidden" aria-live="polite"></div>
+<div class="videos">
+<div class="video-box"><video id="local-video" autoplay playsinline muted></video><span class="video-label">Ditt kamera</span></div>
+<div class="video-box"><video id="remote-video" autoplay playsinline></video><span class="video-label">Den andre personen</span></div>
+</div>
+<div class="call-actions">
+<button id="mic-toggle" class="call-btn alt" disabled>Slå av mikrofon</button>
+<button id="camera-toggle" class="call-btn alt" disabled>Slå av kamera</button>
+<button id="hangup" class="call-btn" disabled>Avslutt samtale</button>
+</div>
+<div id="status" class="call-status" role="status" aria-live="polite">Klar. Opprett et rom eller skriv inn en romkode.</div>
+<p class="call-note">Du må tillate tilgang til kamera og mikrofon. Videosamtaler fungerer best på HTTPS. Ikke del romkoden offentlig. Hvis du opplever noe ubehagelig, avslutt samtalen.</p>
+</section>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="videochat.js"></script>
+</body></html>
