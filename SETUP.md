@@ -1,33 +1,63 @@
 # Oppsett for thekalkulater
 
-## Innhold
-- Kalkulator, oversetter, notater og quiz på forsiden.
-- Privat én-til-én videosamtale med romkode på `/videochat.html`.
-- Videosamtalen bruker WebRTC for lyd/video og Firebase Realtime Database for signalutveksling.
+## Firebase-oppsett for privat én-til-én videosamtale
+1. Firebase Authentication → Sign-in method → aktiver Anonymous.
+2. Realtime Database → Rules: bruk reglene nedenfor.
+3. Lagre og publiser reglene.
+4. Kontroller at firebase-config.js peker på riktig Firebase-prosjekt.
 
-## Firebase-oppsett for videosamtaler
-1. Åpne Firebase Console → prosjektet `thekalkulater`.
-2. Authentication → Sign-in method → aktiver **Anonymous**.
-3. Realtime Database → opprett database i Europa.
-4. Kontroller at `firebase-config.js` inneholder Web-app-konfigurasjonen.
-5. I Realtime Database → Rules, bruk følgende regler for en første privat romkode-test:
+## Realtime Database Rules
+Reglene gir tilgang til et rom bare til verten og den ene gjesten som har tatt rommet. Gjester kan bare reservere en ledig gjesteplass. Ikke bruk åpne regler som `.read: true` eller `.write: true`.
 
 ```json
 {
   "rules": {
-    ".read": "auth != null",
-    ".write": "auth != null"
+    "videoRooms": {
+      "$room": {
+        ".read": "auth != null && (data.child('host').val() === auth.uid || data.child('guest').val() === auth.uid)",
+        ".write": "!newData.exists() && auth != null && data.child('host').val() === auth.uid",
+        "host": {
+          ".read": "auth != null",
+          ".write": "auth != null && !data.exists() && newData.val() === auth.uid"
+        },
+        "guest": {
+          ".read": "auth != null",
+          ".write": "auth != null && !data.exists() && newData.val() === auth.uid && root.child('videoRooms').child($room).child('host').exists() && root.child('videoRooms').child($room).child('host').val() !== auth.uid"
+        },
+        "createdAt": {
+          ".write": "auth != null && data.parent().child('host').val() === auth.uid"
+        },
+        "state": {
+          ".write": "auth != null && data.parent().child('host').val() === auth.uid"
+        },
+        "offer": {
+          ".write": "auth != null && data.parent().child('host').val() === auth.uid"
+        },
+        "answer": {
+          ".write": "auth != null && data.parent().child('guest').val() === auth.uid"
+        },
+        "hostCandidates": {
+          ".read": "auth != null && (data.parent().child('host').val() === auth.uid || data.parent().child('guest').val() === auth.uid)",
+          ".write": "auth != null && (data.parent().child('host').val() === auth.uid || data.parent().child('guest').val() === auth.uid)"
+        },
+        "guestCandidates": {
+          ".read": "auth != null && (data.parent().child('host').val() === auth.uid || data.parent().child('guest').val() === auth.uid)",
+          ".write": "auth != null && (data.parent().child('host').val() === auth.uid || data.parent().child('guest').val() === auth.uid)"
+        }
+      }
+    }
   }
 }
 ```
 
-**Viktig:** Disse reglene er kun egnet for en kort test med personer du stoler på. De gir alle anonymt autentiserte besøkende tilgang til databaseinnholdet. Ikke bruk dem som endelig offentlig sikkerhet. Før bred offentlig bruk må databasen beskyttes med regler som begrenser lesing og skriving til deltakerne i hvert rom, og løsningen må ha rapportering, blokkering, misbruksvern og moderering. Ikke del sensitive opplysninger.
+## Viktig
+Dette er en grunnleggende romavgrensning, ikke en fullstendig produksjonssikring. Romkoder er delbare hemmeligheter; bruk dem bare med personer du kjenner. Før bred offentlig bruk bør det legges til tidsbegrenset romutløp, begrensning av forespørsler, rapportering/blokkering og en TURN-tjeneste for nettverk som blokkerer direkte WebRTC-forbindelser.
 
 ## Bruk
-1. Åpne `/videochat.html` på Vercel.
-2. Trykk **Opprett videosamtale** og tillat kamera/mikrofon.
+1. Åpne /videochat.html på Vercel.
+2. Trykk Opprett videosamtale og tillat kamera/mikrofon.
 3. Del romkoden privat med én person.
-4. Den andre personen åpner samme side, skriver inn koden og trykker **Bli med**.
-5. Avslutt med **Avslutt samtale**.
+4. Den andre åpner samme side, skriver inn koden og trykker Bli med.
+5. Avslutt med Avslutt samtale.
 
-Kamera og mikrofon krever HTTPS. Vercel tilbyr HTTPS automatisk. WebRTC bruker STUN; enkelte nettverk kan kreve TURN for å få forbindelse.
+Kamera og mikrofon krever HTTPS. Vercel tilbyr HTTPS automatisk.
