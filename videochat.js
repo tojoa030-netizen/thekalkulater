@@ -98,10 +98,14 @@
   async function joinWaitingRoom(entry, user) {
     const code = entry.roomCode;
     const ref = db.ref("videoRooms/"+code);
-    const snap = await ref.once("value"), data = snap.val();
-    if (!data?.offer || data.guest || data.host === user.uid) return false;
+    // Claim the guest slot first; the room's read rule only allows its participants.
     const claim = await ref.child("guest").transaction(value => value || user.uid);
     if (!claim.committed || claim.snapshot.val() !== user.uid) return false;
+    const snap = await ref.once("value"), data = snap.val();
+    if (!data?.offer || data.host === user.uid) {
+      await ref.child("guest").remove().catch(()=>{});
+      return false;
+    }
     roomCode = code; roomRef = ref; isHost = false;
     createPeer(); addCandidates("guestCandidates");
     candidateListener = listenCandidates("hostCandidates");
