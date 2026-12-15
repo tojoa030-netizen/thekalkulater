@@ -51,4 +51,31 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="videochat.js"></script>
+<script>
+  // Aldersjekken kjøres separat, slik at den ikke er avhengig av Firebase eller WebRTC.
+  (() => {
+    const button = document.getElementById("check-age");
+    const input = document.getElementById("birth-year");
+    const gate = document.getElementById("age-gate");
+    const chat = document.getElementById("videochat-content");
+    const message = document.getElementById("age-message");
+    if (!button || !input || !gate || !chat || !message) return;
+    const continueToChat = () => {
+      const raw = input.value.trim();
+      const year = Number(raw);
+      if (!/^\\d{4}$/.test(raw) || year < 1960 || year > 2008) {
+        message.textContent = "Du må skrive et fødselsår fra 1960 til 2008 for å fortsette.";
+        input.focus();
+        return;
+      }
+      gate.style.display = "none";
+      chat.classList.remove("hidden");
+      chat.style.display = "block";
+    };
+    button.addEventListener("click", continueToChat);
+    input.addEventListener("keydown", event => {
+      if (event.key === "Enter") continueToChat();
+    });
+  })();
+</script>
 </body></html>
