@@ -23,13 +23,13 @@
   <div id="age-message" class="call-status" role="status" aria-live="polite">Du må være født mellom 1960 og 2008 for å fortsette.</div>
 </div>
 <div id="videochat-content" class="hidden">
-<div class="eyebrow">PRIVAT VIDEOSAMTALE</div>
-<h1>Snakk sammen med video.</h1>
-<p>Opprett et rom og del romkoden med personen du vil snakke med. Bruk bare romkoder med personer du kjenner.</p>
+<div class="eyebrow">NORSK TILFELDIG VIDEOCHAT</div>
+<h1>Snakk med noen nye.</h1>
+<p>Du kobles automatisk sammen med en tilfeldig person i Norge. Ingen romkoder.</p>
 <div class="call-actions">
-<button id="create-room" class="call-btn">Opprett videosamtale</button>
-<input id="room-code" maxlength="8" placeholder="Skriv inn romkode" autocomplete="off" aria-label="Romkode">
-<button id="join-room" class="call-btn alt">Bli med</button>
+<button id="start-chat" class="call-btn">Start videochat</button>
+<button id="next-chat" class="call-btn alt" disabled>Neste</button>
+<button id="hangup" class="call-btn alt" disabled>Avslutt</button>
 </div>
 <div id="room-info" class="call-status hidden" aria-live="polite"></div>
 <div class="videos">
@@ -39,10 +39,9 @@
 <div class="call-actions">
 <button id="mic-toggle" class="call-btn alt" disabled>Slå av mikrofon</button>
 <button id="camera-toggle" class="call-btn alt" disabled>Slå av kamera</button>
-<button id="hangup" class="call-btn" disabled>Avslutt samtale</button>
 </div>
-<div id="status" class="call-status" role="status" aria-live="polite">Klar. Opprett et rom eller skriv inn en romkode.</div>
-<p class="call-note">Du må tillate tilgang til kamera og mikrofon. Videosamtaler fungerer best på HTTPS. Ikke del romkoden offentlig. Hvis du opplever noe ubehagelig, avslutt samtalen.</p>
+<div id="status" class="call-status" role="status" aria-live="polite">Klar. Trykk Start videochat for å finne noen.</div>
+<p class="call-note">Du må tillate tilgang til kamera og mikrofon. Videosamtaler fungerer best på HTTPS. Ikke del personlig informasjon. Avslutt samtalen hvis noe føles ubehagelig. Bruk rapporteringsmulighet hvis den blir lagt til.</p>
 </div>
 </section>
 </main>
