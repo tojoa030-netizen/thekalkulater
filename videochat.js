@@ -164,6 +164,21 @@
     micOn = true; cameraOn = true;
   }
 
+  // Enkel alderssjekk: tillater fødselsår fra og med 1960 til og med 2008.
+  $("check-age").addEventListener("click", () => {
+    const year = Number($("birth-year").value);
+    const message = $("age-message");
+    if (!Number.isInteger(year) || year < 1960 || year > 2008) {
+      message.textContent = "Du må skrive et fødselsår fra 1960 til 2008 for å fortsette.";
+      return;
+    }
+    $("age-gate").classList.add("hidden");
+    $("videochat-content").classList.remove("hidden");
+  });
+  $("birth-year").addEventListener("keydown", event => {
+    if (event.key === "Enter") $("check-age").click();
+  });
+
   $("create-room").addEventListener("click", createRoom);
   $("join-room").addEventListener("click", joinRoom);
   $("hangup").addEventListener("click", async () => { await cleanup(true); status("Samtalen er avsluttet."); $("room-info").classList.add("hidden"); });
