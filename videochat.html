@@ -12,6 +12,17 @@
 <header class="top"><a class="brand" href="/">the<span>kalkulater</span></a><nav><a href="/">Tilbake til forsiden</a></nav></header>
 <main class="call-wrap">
 <section class="call-panel">
+<div id="age-gate">
+  <div class="eyebrow">ALDERSGRENSE</div>
+  <h1>Hvor gammel er du?</h1>
+  <p>Skriv inn fødselsåret ditt for å gå videre til videochatten.</p>
+  <div class="call-actions">
+    <input id="birth-year" type="number" inputmode="numeric" min="1900" max="2026" placeholder="Fødselsår (f.eks. 2000)" aria-label="Fødselsår">
+    <button id="check-age" class="call-btn">Fortsett</button>
+  </div>
+  <div id="age-message" class="call-status" role="status" aria-live="polite">Du må være født mellom 1960 og 2008 for å fortsette.</div>
+</div>
+<div id="videochat-content" class="hidden">
 <div class="eyebrow">PRIVAT VIDEOSAMTALE</div>
 <h1>Snakk sammen med video.</h1>
 <p>Opprett et rom og del romkoden med personen du vil snakke med. Bruk bare romkoder med personer du kjenner.</p>
@@ -32,6 +43,7 @@
 </div>
 <div id="status" class="call-status" role="status" aria-live="polite">Klar. Opprett et rom eller skriv inn en romkode.</div>
 <p class="call-note">Du må tillate tilgang til kamera og mikrofon. Videosamtaler fungerer best på HTTPS. Ikke del romkoden offentlig. Hvis du opplever noe ubehagelig, avslutt samtalen.</p>
+</div>
 </section>
 </main>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
